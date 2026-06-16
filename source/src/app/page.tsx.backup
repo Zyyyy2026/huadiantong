@@ -1,0 +1,2361 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Flame, BookOpen, Atom, Trophy, FlaskConical, AlertCircle, CheckCircle2, XCircle, RefreshCw, Play, Pause, ArrowRight } from 'lucide-react';
+
+// 情景导入组件
+function ScenarioImport() {
+  const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
+
+  const scenarios = [
+    {
+      id: 1,
+      title: '生锈的铁钉',
+      description: '铁钉在空气中逐渐生锈的过程，表面出现红棕色铁锈',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Rusty_nail.jpg/600px-Rusty_nail.jpg',
+      imageColor: 'from-orange-400 to-red-600',
+      details: 'Fe与O₂、H₂O反应生成Fe₂O₃·xH₂O',
+    },
+    {
+      id: 2,
+      title: '燃烧的镁条',
+      description: '镁条在空气中剧烈燃烧，发出耀眼的白光，生成白色固体',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Magnesium_Ribbon_Burning.jpg/600px-Magnesium_Ribbon_Burning.jpg',
+      imageColor: 'from-yellow-400 to-orange-500',
+      details: '2Mg + O₂ → 2MgO（化合价：0→+2）',
+    },
+    {
+      id: 3,
+      title: '苹果变色',
+      description: '切开的苹果暴露在空气中，果肉逐渐变褐色',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Apple_half.jpg/600px-Apple_half.jpg',
+      imageColor: 'from-green-400 to-amber-600',
+      details: '多酚氧化酶催化下发生氧化反应',
+    },
+    {
+      id: 4,
+      title: '呼吸作用',
+      description: '人体呼吸时，吸入氧气，呼出二氧化碳',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Human_respiration.jpg/600px-Human_respiration.jpg',
+      imageColor: 'from-blue-400 to-purple-600',
+      details: 'C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O',
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2">
+        {scenarios.map((scenario) => (
+          <Card key={scenario.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  {scenario.title}
+                </CardTitle>
+                <Badge variant="outline">情景 {scenario.id}</Badge>
+              </div>
+              <CardDescription>{scenario.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {/* 图片展示区域 */}
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-lg flex items-center justify-center relative overflow-hidden">
+                {/* 真实图片 */}
+                <img
+                  src={scenario.image}
+                  alt={scenario.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // 图片加载失败时显示备用图标
+                    e.currentTarget.style.display = 'none';
+                    const fallback = e.currentTarget.parentElement?.querySelector('.fallback-icon');
+                    if (fallback) {
+                      (fallback as HTMLElement).style.display = 'flex';
+                    }
+                  }}
+                />
+                {/* 备用图标（图片加载失败时显示） */}
+                <div className="fallback-icon absolute inset-0 flex flex-col items-center justify-center space-y-3" style={{ display: 'none' }}>
+                  <div className={`w-32 h-32 rounded-2xl bg-gradient-to-br ${scenario.imageColor} flex items-center justify-center text-6xl shadow-lg`}>
+                    🔬
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    图片加载中...
+                  </p>
+                </div>
+
+                {/* 图片标签 */}
+                <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                  氧化还原反应现象
+                </div>
+              </div>
+
+              <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                <p className="text-sm text-muted-foreground">
+                  <strong className="text-foreground">观察要点：</strong>
+                  {scenario.title}是一个典型的氧化还原反应现象，涉及电子转移。
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* 随机抽学号 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5" />
+            互动提问
+          </CardTitle>
+          <CardDescription>随机抽取学号，请对应学号的同学回答</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="p-4 bg-muted rounded-lg">
+              <p className="font-semibold mb-2">问题：</p>
+              <p className="text-sm text-muted-foreground">
+                以上现象有什么共同特点？为什么会产生这些变化？
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => {
+                  // 随机抽取1-45号之间的学号
+                  const randomId = Math.floor(Math.random() * 45) + 1;
+                  setSelectedStudentId(randomId);
+                }}
+                className="flex-1"
+                size="lg"
+              >
+                <AlertCircle className="w-4 h-4 mr-2" />
+                随机抽学号
+              </Button>
+              <Button
+                onClick={() => setSelectedStudentId(null)}
+                variant="outline"
+                size="lg"
+              >
+                重置
+              </Button>
+            </div>
+            {selectedStudentId !== null && (
+              <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                    {selectedStudentId}
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-lg text-blue-900 dark:text-blue-100">
+                      请学号为 {selectedStudentId} 的同学回答
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      观察以上现象，你发现它们有什么共同特征？
+                    </p>
+                  </div>
+                  <Badge variant="default" className="bg-blue-500">
+                    被抽中
+                  </Badge>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 课中讲解组件
+function LessonExplanation() {
+  const [selectedDifficulty, setSelectedDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
+
+  const feedbackStats = [
+    { item: '判断氧化还原反应', correct: 75, total: 100 },
+    { item: '指出氧化剂和还原剂', correct: 60, total: 100 },
+    { item: '配平氧化还原方程式', correct: 45, total: 100 },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>预习反馈统计</CardTitle>
+          <CardDescription>根据课前预习数据，明确教学重难点</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            {feedbackStats.map((stat, index) => (
+              <div key={index} className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">{stat.item}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {stat.correct}/{stat.total} 正确
+                  </span>
+                </div>
+                <Progress value={(stat.correct / stat.total) * 100} />
+                <p className="text-xs text-muted-foreground">
+                  正确率: {Math.round((stat.correct / stat.total) * 100)}%
+                  {stat.correct / stat.total < 0.6 && ' ⚠️ 需重点讲解'}
+                </p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>分步讲解</CardTitle>
+          <CardDescription>循序渐进，逐步深入</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="border-l-4 border-primary pl-4">
+              <h3 className="font-semibold">第一步：认识氧化还原反应</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                凡是有元素化合价升降的化学反应都是氧化还原反应
+              </p>
+            </div>
+            <div className="border-l-4 border-blue-500 pl-4">
+              <h3 className="font-semibold">第二步：理解氧化剂和还原剂</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                氧化剂：化合价降低，得到电子；还原剂：化合价升高，失去电子
+              </p>
+            </div>
+            <div className="border-l-4 border-green-500 pl-4">
+              <h3 className="font-semibold">第三步：掌握电子转移的方向和数目</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                电子从还原剂转移到氧化剂
+              </p>
+            </div>
+            <div className="border-l-4 border-orange-500 pl-4">
+              <h3 className="font-semibold">第四步：配平氧化还原方程式</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                遵循得失电子守恒原则
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 电子移动模型动画组件（优化版）
+function ElectronModel() {
+  const [step, setStep] = useState(0);
+  const [animationRunning, setAnimationRunning] = useState(false);
+  const [electronAnimation, setElectronAnimation] = useState(0);
+  const [zinoxidationState, setZinoxidationState] = useState<'none' | 'oxidizing' | 'oxidized'>('none');
+  const [cuoixidationState, setCuoixidationState] = useState<'none' | 'reducing' | 'reduced'>('none');
+
+  const steps = [
+    { title: '初始状态', description: 'Zn原子(0价)和Cu²⁺离子(+2价)独立存在' },
+    { title: 'Zn失去电子（被氧化）', description: 'Zn原子失去2个电子，化合价从0升到+2，变成Zn²⁺' },
+    { title: 'Cu²⁺得到电子（被还原）', description: 'Cu²⁺得到2个电子，化合价从+2降到0，变成Cu原子' },
+    { title: '完成反应', description: 'Zn + Cu²⁺ → Zn²⁺ + Cu，电子转移完成' },
+  ];
+
+  // 电子动画效果
+  useEffect(() => {
+    if (animationRunning) {
+      const interval = setInterval(() => {
+        setElectronAnimation((prev) => {
+          const newProgress = prev >= 100 ? 0 : prev + 1.5;
+          
+          // 根据动画进度更新氧化还原状态
+          if (newProgress < 40) {
+            setZinoxidationState('oxidizing');
+            setCuoixidationState('none');
+          } else if (newProgress >= 40 && newProgress < 70) {
+            setZinoxidationState('oxidized');
+            setCuoixidationState('reducing');
+          } else if (newProgress >= 70) {
+            setZinoxidationState('oxidized');
+            setCuoixidationState('reduced');
+          }
+          
+          return newProgress;
+        });
+      }, 30);
+      return () => {
+        clearInterval(interval);
+        setZinoxidationState('none');
+        setCuoixidationState('none');
+      };
+    } else {
+      setZinoxidationState('none');
+      setCuoixidationState('none');
+    }
+  }, [animationRunning]);
+
+  // 获取Zn的样式
+  const getZnStyle = () => {
+    if (zinoxidationState === 'oxidizing') {
+      return 'from-blue-400 to-blue-500 ring-4 ring-yellow-400 ring-opacity-50 animate-pulse';
+    } else if (zinoxidationState === 'oxidized') {
+      return 'from-blue-300 to-blue-400 ring-4 ring-orange-400 ring-opacity-70';
+    }
+    return 'from-blue-500 to-blue-600';
+  };
+
+  // 获取Cu的样式
+  const getCuStyle = () => {
+    if (cuoixidationState === 'reducing') {
+      return 'from-green-400 to-green-500 ring-4 ring-yellow-400 ring-opacity-50 animate-pulse';
+    } else if (cuoixidationState === 'reduced') {
+      return 'from-green-600 to-green-700 ring-4 ring-orange-400 ring-opacity-70';
+    }
+    return 'from-green-500 to-green-600';
+  };
+
+  // 获取Zn的符号
+  const getZnSymbol = () => {
+    if (step >= 1 || zinoxidationState === 'oxidized') return 'Zn²⁺';
+    return 'Zn';
+  };
+
+  // 获取Cu的符号
+  const getCuSymbol = () => {
+    if (step >= 2 || cuoixidationState === 'reduced') return 'Cu';
+    return 'Cu²⁺';
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>氧化还原反应电子转移模型（优化版）</CardTitle>
+          <CardDescription>Zn + Cu²⁺ = Zn²⁺ + Cu</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="aspect-video bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 rounded-lg p-6 relative overflow-hidden">
+            {/* 箭头指示 */}
+            <div className="absolute top-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <span>电子转移方向</span>
+              <ArrowRight className="w-4 h-4" />
+            </div>
+
+            {/* 反应物区域 */}
+            <div className="flex items-center justify-between h-full pt-12">
+              {/* 还原剂 - Zn */}
+              <div className="text-center relative">
+                <div className="relative">
+                  {/* 主圆圈 */}
+                  <div
+                    className={`w-28 h-28 bg-gradient-to-br ${getZnStyle()} rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-lg transition-all duration-300`}
+                  >
+                    {getZnSymbol()}
+                  </div>
+                  
+                  {/* 化合价显示 */}
+                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded-full transition-all duration-300">
+                    {step >= 1 || zinoxidationState === 'oxidized' ? '+2' : '0'}
+                  </div>
+                  
+                  {/* 氧化状态标签 */}
+                  {zinoxidationState === 'oxidizing' && (
+                    <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full animate-bounce">
+                      失去e⁻
+                    </div>
+                  )}
+                  
+                  {zinoxidationState === 'oxidized' && (
+                    <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                      已氧化
+                    </div>
+                  )}
+                  
+                  {/* 电子飞出效果 */}
+                  {zinoxidationState === 'oxidizing' && (
+                    [...Array(4)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute top-1/2 left-1/2 w-6 h-6 bg-yellow-400 rounded-full border-2 border-yellow-600 shadow-lg"
+                        style={{
+                          transform: `translate(${60 + Math.cos(electronAnimation / 5 + i) * 20}px, ${-60 + Math.sin(electronAnimation / 5 + i) * 20}px)`,
+                          opacity: 1 - electronAnimation / 40,
+                        }}
+                      >
+                        <span className="text-[10px] text-black font-bold leading-6">e⁻</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+                
+                <div className="mt-4">
+                  <Badge variant={zinoxidationState === 'oxidized' ? 'destructive' : 'default'} className="mb-1">
+                    还原剂
+                  </Badge>
+                  <p className="text-xs text-muted-foreground">
+                    {step >= 1 || zinoxidationState === 'oxidized' ? '已失去2e⁻' : '失去2e⁻'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    化合价：{step >= 1 || zinoxidationState === 'oxidized' ? '0→+2↑' : '0→+2'}
+                  </p>
+                </div>
+              </div>
+
+              {/* 电子转移通道 */}
+              <div className="flex-1 mx-8 relative">
+                <div className="h-16 bg-gradient-to-r from-blue-200 via-yellow-200 to-green-200 dark:from-blue-800 dark:via-yellow-800 dark:to-green-800 rounded-lg relative overflow-hidden">
+                  {/* 电子在通道中移动 */}
+                  {animationRunning && (
+                    [...Array(8)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute top-1/2 -translate-y-1/2 w-8 h-8 bg-yellow-400 rounded-full border-2 border-yellow-600 shadow-xl flex items-center justify-center transition-all duration-100"
+                        style={{
+                          left: `${((electronAnimation / 100) + i * 0.12) % 1 * 100}%`,
+                          opacity: 1 - ((electronAnimation / 100) + i * 0.12) % 1,
+                          transform: `scale(${0.8 + ((electronAnimation / 100) + i * 0.12) % 1 * 0.4})`,
+                        }}
+                      >
+                        <span className="text-xs text-black font-bold">e⁻</span>
+                      </div>
+                    ))
+                  )}
+                  
+                  {/* 箭头 */}
+                  <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex items-center gap-1 text-xs text-muted-foreground">
+                    <span>电子流</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </div>
+                  
+                  {/* 进度指示 */}
+                  {animationRunning && (
+                    <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-xs font-semibold text-primary">
+                      {Math.round(electronAnimation)}%
+                    </div>
+                  )}
+                </div>
+                
+                {/* 得失电子标注 */}
+                <div className="flex justify-between mt-2">
+                  <span className={`text-xs font-semibold ${zinoxidationState === 'oxidized' ? 'text-red-600' : 'text-muted-foreground'}`}>
+                    Zn失去2e⁻
+                  </span>
+                  <span className={`text-xs font-semibold ${cuoixidationState === 'reduced' ? 'text-green-600' : 'text-muted-foreground'}`}>
+                    Cu²⁺得到2e⁻
+                  </span>
+                </div>
+                
+                {/* 反应状态标签 */}
+                <div className="mt-2 text-center">
+                  {zinoxidationState === 'none' && cuoixidationState === 'none' && (
+                    <Badge variant="outline" className="text-xs">
+                      准备反应
+                    </Badge>
+                  )}
+                  {zinoxidationState === 'oxidizing' && (
+                    <Badge variant="default" className="bg-orange-500 text-xs">
+                      Zn正在失去电子
+                    </Badge>
+                  )}
+                  {cuoixidationState === 'reducing' && (
+                    <Badge variant="secondary" className="bg-green-500 text-xs">
+                      Cu²⁺正在得到电子
+                    </Badge>
+                  )}
+                  {zinoxidationState === 'oxidized' && cuoixidationState === 'reduced' && (
+                    <Badge variant="default" className="bg-blue-500 text-xs">
+                      反应完成
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* 氧化剂 - Cu²⁺ */}
+              <div className="text-center relative">
+                <div className="relative">
+                  {/* 主圆圈 */}
+                  <div
+                    className={`w-28 h-28 bg-gradient-to-br ${getCuStyle()} rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-lg transition-all duration-300`}
+                  >
+                    {getCuSymbol()}
+                  </div>
+                  
+                  {/* 化合价显示 */}
+                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded-full transition-all duration-300">
+                    {step >= 2 || cuoixidationState === 'reduced' ? '0' : '+2'}
+                  </div>
+                  
+                  {/* 还原状态标签 */}
+                  {cuoixidationState === 'reducing' && (
+                    <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-green-500 text-white text-xs px-2 py-1 rounded-full animate-bounce">
+                      得到e⁻
+                    </div>
+                  )}
+                  
+                  {cuoixidationState === 'reduced' && (
+                    <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
+                      已还原
+                    </div>
+                  )}
+                  
+                  {/* 电子进入效果 */}
+                  {cuoixidationState === 'reducing' && (
+                    [...Array(4)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute top-1/2 left-1/2 w-6 h-6 bg-yellow-400 rounded-full border-2 border-yellow-600 shadow-lg"
+                        style={{
+                          transform: `translate(${-60 + Math.cos(electronAnimation / 5 + i) * 20}px, ${-60 + Math.sin(electronAnimation / 5 + i) * 20}px)`,
+                          opacity: (electronAnimation - 40) / 30,
+                        }}
+                      >
+                        <span className="text-[10px] text-black font-bold leading-6">e⁻</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+                
+                <div className="mt-4">
+                  <Badge variant={cuoixidationState === 'reduced' ? 'secondary' : 'default'} className="mb-1 bg-green-500 hover:bg-green-600">
+                    氧化剂
+                  </Badge>
+                  <p className="text-xs text-muted-foreground">
+                    {step >= 2 || cuoixidationState === 'reduced' ? '已得到2e⁻' : '得到2e⁻'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    化合价：{step >= 2 || cuoixidationState === 'reduced' ? '+2→0↓' : '+2→0'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 控制按钮 */}
+          <div className="mt-6 flex gap-2 flex-wrap">
+            <Button
+              onClick={() => setAnimationRunning(!animationRunning)}
+              variant={animationRunning ? 'destructive' : 'default'}
+              size="lg"
+            >
+              {animationRunning ? (
+                <>
+                  <Pause className="w-4 h-4 mr-2" />
+                  停止动画
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 mr-2" />
+                  播放动画
+                </>
+              )}
+            </Button>
+            <Button
+              onClick={() => {
+                setStep(Math.max(0, step - 1));
+                setAnimationRunning(false);
+                setZinoxidationState('none');
+                setCuoixidationState('none');
+              }}
+              variant="outline"
+              size="lg"
+              disabled={step === 0}
+            >
+              上一步
+            </Button>
+            <Button
+              onClick={() => {
+                setStep(Math.min(steps.length - 1, step + 1));
+                setAnimationRunning(false);
+                setZinoxidationState('none');
+                setCuoixidationState('none');
+              }}
+              variant="outline"
+              size="lg"
+              disabled={step === steps.length - 1}
+            >
+              下一步
+            </Button>
+            <Button
+              onClick={() => {
+                setStep(0);
+                setAnimationRunning(false);
+                setElectronAnimation(0);
+                setZinoxidationState('none');
+                setCuoixidationState('none');
+              }}
+              variant="outline"
+              size="lg"
+            >
+              重置
+            </Button>
+          </div>
+
+          {/* 步骤说明 */}
+          <div className="mt-4 p-4 bg-muted rounded-lg">
+            <h4 className="font-semibold mb-2">当前步骤：{steps[step].title}</h4>
+            <p className="text-sm text-muted-foreground">{steps[step].description}</p>
+            <div className="mt-3 flex gap-2">
+              {steps.map((s, i) => (
+                <div
+                  key={i}
+                  className={`w-3 h-3 rounded-full ${
+                    i === step ? 'bg-primary' : i < step ? 'bg-green-500' : 'bg-muted-foreground/30'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>核心概念总结</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="p-4 border rounded-lg border-blue-200 bg-blue-50 dark:bg-blue-950">
+              <h4 className="font-semibold flex items-center gap-2">
+                <Badge variant="default" className="bg-blue-500">还原剂</Badge>
+              </h4>
+              <ul className="text-sm mt-2 space-y-1 text-muted-foreground">
+                <li>• 失去电子 (2e⁻)</li>
+                <li>• 化合价升高 (0 → +2)</li>
+                <li>• 被氧化</li>
+                <li>• 发生氧化反应</li>
+              </ul>
+            </div>
+            <div className="p-4 border rounded-lg border-green-200 bg-green-50 dark:bg-green-950">
+              <h4 className="font-semibold flex items-center gap-2">
+                <Badge variant="secondary" className="bg-green-500 text-white">氧化剂</Badge>
+              </h4>
+              <ul className="text-sm mt-2 space-y-1 text-muted-foreground">
+                <li>• 得到电子 (2e⁻)</li>
+                <li>• 化合价降低 (+2 → 0)</li>
+                <li>• 被还原</li>
+                <li>• 发生还原反应</li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-4 p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg text-center">
+            <p className="font-bold text-xl text-primary">口诀：升失氧，降得还</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              化合价<strong className="text-primary">升高</strong> → <strong className="text-primary">失去电子</strong> → 被<strong className="text-primary">氧化</strong> → 还原剂
+            </p>
+            <p className="text-sm text-muted-foreground">
+              化合价<strong className="text-green-600">降低</strong> → <strong className="text-green-600">得到电子</strong> → 被<strong className="text-green-600">还原</strong> → 氧化剂
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// PK游戏组件（带刷新功能）
+function PKGame() {
+  const [questions, setQuestions] = useState([
+    {
+      id: 1,
+      question: '判断下列反应是否为氧化还原反应：2Na + Cl₂ = 2NaCl',
+      isRedox: true,
+      explanation: '钠元素的化合价从0升到+1，氯元素的化合价从0降到-1，有化合价变化，是氧化还原反应。',
+    },
+    {
+      id: 2,
+      question: '判断下列反应是否为氧化还原反应：HCl + NaOH = NaCl + H₂O',
+      isRedox: false,
+      explanation: '所有元素的化合价都没有变化，不是氧化还原反应。',
+    },
+    {
+      id: 3,
+      question: '判断下列反应是否为氧化还原反应：2H₂ + O₂ = 2H₂O',
+      isRedox: true,
+      explanation: '氢元素的化合价从0升到+1，氧元素的化合价从0降到-2，有化合价变化，是氧化还原反应。',
+    },
+    {
+      id: 4,
+      question: '判断下列反应是否为氧化还原反应：CaCO₃ = CaO + CO₂',
+      isRedox: false,
+      explanation: '所有元素的化合价都没有变化，不是氧化还原反应。',
+    },
+    {
+      id: 5,
+      question: '判断下列反应是否为氧化还原反应：Fe₂O₃ + 3CO = 2Fe + 3CO₂',
+      isRedox: true,
+      explanation: '铁元素的化合价从+3降到0，碳元素的化合价从+2升到+4，有化合价变化，是氧化还原反应。',
+    },
+    {
+      id: 6,
+      question: '判断下列反应是否为氧化还原反应：NaOH + H₂SO₄ = Na₂SO₄ + 2H₂O',
+      isRedox: false,
+      explanation: '所有元素的化合价都没有变化，不是氧化还原反应。',
+    },
+  ]);
+
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  const handleAnswer = (answer: boolean) => {
+    setAnswered(true);
+    setShowExplanation(true);
+    if (answer === questions[currentQuestion].isRedox) {
+      setScore(score + 10);
+    }
+  };
+
+  const nextQuestion = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setAnswered(false);
+      setShowExplanation(false);
+    }
+  };
+
+  const refreshQuestions = () => {
+    const shuffled = [...questions].sort(() => Math.random() - 0.5);
+    setQuestions(shuffled);
+    setCurrentQuestion(0);
+    setScore(0);
+    setAnswered(false);
+    setShowExplanation(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Trophy className="w-5 h-5" />
+              氧化还原反应判断PK游戏
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-lg px-4 py-1">
+                得分: {score}
+              </Badge>
+            </div>
+          </div>
+          <CardDescription>
+            进度: {currentQuestion + 1}/{questions.length}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            <Progress value={((currentQuestion + 1) / questions.length) * 100} />
+
+            <div className="p-6 bg-muted rounded-lg">
+              <h3 className="text-lg font-semibold mb-4">{questions[currentQuestion].question}</h3>
+
+              {!answered && (
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Button
+                    onClick={() => handleAnswer(true)}
+                    className="h-20 text-lg"
+                    variant="default"
+                  >
+                    <CheckCircle2 className="w-5 h-5 mr-2" />
+                    是氧化还原反应
+                  </Button>
+                  <Button
+                    onClick={() => handleAnswer(false)}
+                    className="h-20 text-lg"
+                    variant="outline"
+                  >
+                    <XCircle className="w-5 h-5 mr-2" />
+                    不是氧化还原反应
+                  </Button>
+                </div>
+              )}
+
+              {showExplanation && (
+                <div className="mt-4 p-4 bg-background rounded-lg border-2">
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl">
+                      {answered && (questions[currentQuestion].isRedox === (answered ? (questions[currentQuestion].isRedox ? true : false) : false)) ? '✅' : '❌'}
+                    </span>
+                    <div>
+                      <p className="font-semibold mb-2">
+                        {answered ? '正确！' : '错误！'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {questions[currentQuestion].explanation}
+                      </p>
+                    </div>
+                  </div>
+                  {currentQuestion < questions.length - 1 && (
+                    <Button onClick={nextQuestion} className="mt-4">
+                      下一题 →
+                    </Button>
+                  )}
+                  {currentQuestion === questions.length - 1 && (
+                    <div className="mt-4 space-y-2">
+                      <p className="font-semibold text-center">游戏结束！最终得分：{score}分</p>
+                      <Button
+                        onClick={() => {
+                          setCurrentQuestion(0);
+                          setScore(0);
+                          setAnswered(false);
+                          setShowExplanation(false);
+                        }}
+                        className="w-full"
+                      >
+                        重新开始
+                      </Button>
+                      <Button onClick={refreshQuestions} className="w-full" variant="outline">
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                        刷新新题目
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 bg-primary/10 rounded-lg text-center">
+              <p className="font-bold text-lg">判断方法口诀</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                化合价有变化 → 氧化还原反应
+              </p>
+              <p className="text-sm text-muted-foreground">
+                化合价无变化 → 非氧化还原反应
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 闯关小游戏组件（带刷新功能）
+function BreakthroughGame() {
+  const allEquations = [
+    { round: 1, equation: 'Fe + CuSO₄ = FeSO₄ + Cu', answer: '1,1,1,1', difficulty: '简单' },
+    { round: 2, equation: 'CuO + H₂ = Cu + H₂O', answer: '1,1,1,1', difficulty: '简单' },
+    { round: 3, equation: 'MnO₂ + HCl = MnCl₂ + Cl₂ + H₂O', answer: '1,4,1,1,2', difficulty: '中等' },
+    { round: 4, equation: 'KMnO₄ + HCl = KCl + MnCl₂ + Cl₂ + H₂O', answer: '2,16,2,2,5,8', difficulty: '困难' },
+    { round: 5, equation: 'K₂Cr₂O₇ + FeCl₂ + HCl = KCl + CrCl₃ + FeCl₃ + H₂O', answer: '1,6,14,2,2,6,7', difficulty: '困难' },
+    { round: 6, equation: 'Cu + HNO₃ = Cu(NO₃)₂ + NO + H₂O', answer: '3,8,3,2,4', difficulty: '困难' },
+    { round: 7, equation: 'Cl₂ + NaOH = NaCl + NaClO + H₂O', answer: '1,2,1,1,1', difficulty: '中等' },
+  ];
+
+  const [equations, setEquations] = useState(allEquations.slice(0, 5));
+  const [currentRound, setCurrentRound] = useState(1);
+  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<{[key: string]: number}>({});
+  const [showResult, setShowResult] = useState(false);
+
+  const currentEquation = equations.find(eq => eq.round === currentRound);
+
+  const handleAnswer = (userAnswer: string) => {
+    const correctAnswer = currentEquation?.answer || '';
+    const isCorrect = userAnswer.trim() === correctAnswer;
+    setAnswers({ ...answers, [currentRound]: isCorrect ? 1 : 0 });
+    if (isCorrect) {
+      setScore(score + 20);
+    }
+    setShowResult(true);
+  };
+
+  const nextRound = () => {
+    if (currentRound < equations.length) {
+      setCurrentRound(currentRound + 1);
+      setShowResult(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FlaskConical className="w-5 h-5" />
+            虚拟小实验室
+          </CardTitle>
+          <CardDescription>安全地进行氧化还原反应实验</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-3 mb-6">
+            {experiments.map((exp) => (
+              <Card
+                key={exp.id}
+                className={`cursor-pointer transition-all ${
+                  selectedExperiment === exp.id
+                    ? 'ring-2 ring-primary'
+                    : 'hover:shadow-lg hover:scale-105'
+                }`}
+                onClick={() => {
+                  setSelectedExperiment(exp.id);
+                  setExperimentProgress(0);
+                  setIsRunning(false);
+                  setAnimationFrame(0);
+                }}
+              >
+                <CardHeader className="pb-3">
+                  <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${exp.color} flex items-center justify-center text-3xl mx-auto`}>
+                    {exp.icon}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <h3 className="font-semibold text-center mb-2">{exp.name}</h3>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {exp.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {currentExperiment && (
+            <div className="space-y-4">
+              {/* 实验装置 - 增强动画版 */}
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-lg p-6 relative overflow-hidden border-2">
+                {/* 实验动画容器 */}
+                <div className="w-full h-full rounded-lg overflow-hidden relative bg-black/5">
+                  {renderAnimation()}
+                </div>
+
+                {/* 反应进度指示 */}
+                {isRunning && (
+                  <div className="absolute top-4 right-4 bg-black/50 text-white px-4 py-2 rounded-lg">
+                    <div className="text-2xl font-bold">{Math.round(experimentProgress)}%</div>
+                    <div className="text-xs">反应进度</div>
+                  </div>
+                )}
+
+                {/* 实验状态标签 */}
+                <div className="absolute top-4 left-4">
+                  <Badge
+                    variant={isRunning ? 'default' : 'secondary'}
+                    className={isRunning ? 'bg-green-500' : ''}
+                  >
+                    {isRunning ? '运行中' : '待开始'}
+                  </Badge>
+                </div>
+
+                {/* 完成标志 */}
+                {experimentProgress >= 100 && (
+                  <div className="absolute bottom-4 right-4">
+                    <Badge variant="default" className="bg-green-500 text-sm px-3 py-1">
+                      ✓ 反应完成
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              {/* 进度条 */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">反应进度</span>
+                  <span className="font-semibold">{Math.round(experimentProgress)}%</span>
+                </div>
+                <Progress value={experimentProgress} className="h-2" />
+              </div>
+
+              {/* 实验信息 */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="p-4 bg-muted rounded-lg">
+                  <h4 className="font-semibold mb-2">化学方程式</h4>
+                  <p className="text-lg font-mono text-center bg-background p-3 rounded-lg border">
+                    {currentExperiment.equation}
+                  </p>
+                </div>
+                <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <h4 className="font-semibold mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    实验注意事项
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    {currentExperiment.notice}
+                  </p>
+                </div>
+              </div>
+
+              {/* 控制按钮 */}
+              <div className="flex gap-2">
+                {!isRunning ? (
+                  <Button
+                    onClick={startExperiment}
+                    className="flex-1"
+                    variant="default"
+                    size="lg"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    开始实验
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={stopExperiment}
+                    className="flex-1"
+                    variant="destructive"
+                    size="lg"
+                  >
+                    <Pause className="w-4 h-4 mr-2" />
+                    停止实验
+                  </Button>
+                )}
+                <Button
+                  onClick={() => {
+                    setExperimentProgress(0);
+                    setIsRunning(false);
+                    setAnimationFrame(0);
+                  }}
+                  variant="outline"
+                  size="lg"
+                  disabled={!isRunning && experimentProgress === 0}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  重置
+                </Button>
+                <Button
+                  onClick={resetExperiment}
+                  variant="outline"
+                  size="lg"
+                >
+                  选择其他实验
+                </Button>
+              </div>
+
+              {/* 实验结果提示 */}
+              {experimentProgress >= 100 && (
+                <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+                  <p className="font-semibold text-green-800 dark:text-green-200">
+                    ✓ 实验完成！{currentExperiment.name}反应已完成。
+                  </p>
+                  <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                    观察到：{currentExperiment.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!selectedExperiment && (
+            <div className="text-center py-12 text-muted-foreground">
+              <FlaskConical className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">请选择一个实验开始</p>
+              <p className="text-sm mt-2">点击上方的实验卡片选择想要进行的实验</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 实验动画CSS样式
+const ExperimentAnimations = () => (
+  <style jsx global>{`
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-50px) scale(0.5);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes copperPrecipitate {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+      }
+      50% {
+        transform: scale(1.1) translateY(-2px);
+      }
+    }
+    
+    @keyframes bubbleUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-100px) scale(0.3);
+        opacity: 0;
+      }
+    }
+  `}</style>
+);
+
+  const refreshEquations = () => {
+    // 随机选择5道题
+    const shuffled = [...allEquations].sort(() => Math.random() - 0.5);
+    const selected = shuffled.slice(0, 5).map((eq, index) => ({ ...eq, round: index + 1 }));
+    setEquations(selected);
+    setCurrentRound(1);
+    setScore(0);
+    setAnswers({});
+    setShowResult(false);
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case '简单': return 'bg-green-500';
+      case '中等': return 'bg-yellow-500';
+      case '困难': return 'bg-red-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FlaskConical className="w-5 h-5" />
+            虚拟小实验室
+          </CardTitle>
+          <CardDescription>安全地进行氧化还原反应实验</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-3 mb-6">
+            {experiments.map((exp) => (
+              <Card
+                key={exp.id}
+                className={`cursor-pointer transition-all ${
+                  selectedExperiment === exp.id
+                    ? 'ring-2 ring-primary'
+                    : 'hover:shadow-lg hover:scale-105'
+                }`}
+                onClick={() => {
+                  setSelectedExperiment(exp.id);
+                  setExperimentProgress(0);
+                  setIsRunning(false);
+                  setAnimationFrame(0);
+                }}
+              >
+                <CardHeader className="pb-3">
+                  <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${exp.color} flex items-center justify-center text-3xl mx-auto`}>
+                    {exp.icon}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <h3 className="font-semibold text-center mb-2">{exp.name}</h3>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {exp.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {currentExperiment && (
+            <div className="space-y-4">
+              {/* 实验装置 - 增强动画版 */}
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-lg p-6 relative overflow-hidden border-2">
+                {/* 实验动画容器 */}
+                <div className="w-full h-full rounded-lg overflow-hidden relative bg-black/5">
+                  {renderAnimation()}
+                </div>
+
+                {/* 反应进度指示 */}
+                {isRunning && (
+                  <div className="absolute top-4 right-4 bg-black/50 text-white px-4 py-2 rounded-lg">
+                    <div className="text-2xl font-bold">{Math.round(experimentProgress)}%</div>
+                    <div className="text-xs">反应进度</div>
+                  </div>
+                )}
+
+                {/* 实验状态标签 */}
+                <div className="absolute top-4 left-4">
+                  <Badge
+                    variant={isRunning ? 'default' : 'secondary'}
+                    className={isRunning ? 'bg-green-500' : ''}
+                  >
+                    {isRunning ? '运行中' : '待开始'}
+                  </Badge>
+                </div>
+
+                {/* 完成标志 */}
+                {experimentProgress >= 100 && (
+                  <div className="absolute bottom-4 right-4">
+                    <Badge variant="default" className="bg-green-500 text-sm px-3 py-1">
+                      ✓ 反应完成
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              {/* 进度条 */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">反应进度</span>
+                  <span className="font-semibold">{Math.round(experimentProgress)}%</span>
+                </div>
+                <Progress value={experimentProgress} className="h-2" />
+              </div>
+
+              {/* 实验信息 */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="p-4 bg-muted rounded-lg">
+                  <h4 className="font-semibold mb-2">化学方程式</h4>
+                  <p className="text-lg font-mono text-center bg-background p-3 rounded-lg border">
+                    {currentExperiment.equation}
+                  </p>
+                </div>
+                <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <h4 className="font-semibold mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    实验注意事项
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    {currentExperiment.notice}
+                  </p>
+                </div>
+              </div>
+
+              {/* 控制按钮 */}
+              <div className="flex gap-2">
+                {!isRunning ? (
+                  <Button
+                    onClick={startExperiment}
+                    className="flex-1"
+                    variant="default"
+                    size="lg"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    开始实验
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={stopExperiment}
+                    className="flex-1"
+                    variant="destructive"
+                    size="lg"
+                  >
+                    <Pause className="w-4 h-4 mr-2" />
+                    停止实验
+                  </Button>
+                )}
+                <Button
+                  onClick={() => {
+                    setExperimentProgress(0);
+                    setIsRunning(false);
+                    setAnimationFrame(0);
+                  }}
+                  variant="outline"
+                  size="lg"
+                  disabled={!isRunning && experimentProgress === 0}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  重置
+                </Button>
+                <Button
+                  onClick={resetExperiment}
+                  variant="outline"
+                  size="lg"
+                >
+                  选择其他实验
+                </Button>
+              </div>
+
+              {/* 实验结果提示 */}
+              {experimentProgress >= 100 && (
+                <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+                  <p className="font-semibold text-green-800 dark:text-green-200">
+                    ✓ 实验完成！{currentExperiment.name}反应已完成。
+                  </p>
+                  <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                    观察到：{currentExperiment.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!selectedExperiment && (
+            <div className="text-center py-12 text-muted-foreground">
+              <FlaskConical className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">请选择一个实验开始</p>
+              <p className="text-sm mt-2">点击上方的实验卡片选择想要进行的实验</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 实验动画CSS样式
+const ExperimentAnimations = () => (
+  <style jsx global>{`
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-50px) scale(0.5);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes copperPrecipitate {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+      }
+      50% {
+        transform: scale(1.1) translateY(-2px);
+      }
+    }
+    
+    @keyframes bubbleUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-100px) scale(0.3);
+        opacity: 0;
+      }
+    }
+  `}</style>
+);
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Trophy className="w-5 h-5" />
+              方程式配平闯关游戏
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary">第 {currentRound} 关</Badge>
+              <Badge variant="outline">得分: {score}</Badge>
+              <Button onClick={refreshEquations} variant="outline" size="sm">
+                <RefreshCw className="w-4 h-4 mr-1" />
+                刷新题目
+              </Button>
+            </div>
+          </div>
+          <CardDescription>配平方程式，成为"配平王者"！</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            {/* 关卡进度 */}
+            <div className="flex justify-center gap-2">
+              {equations.map((eq) => (
+                <div
+                  key={eq.round}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
+                    eq.round < currentRound
+                      ? 'bg-green-500 text-white'
+                      : eq.round === currentRound
+                      ? 'bg-primary text-white'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {eq.round}
+                </div>
+              ))}
+            </div>
+
+            {currentEquation && (
+              <>
+                {/* 当前关卡 */}
+                <div className="p-6 bg-muted rounded-lg">
+                  <div className="flex items-center justify-between mb-4">
+                    <Badge className={getDifficultyColor(currentEquation.difficulty)}>
+                      {currentEquation.difficulty}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">分值: 20分</span>
+                  </div>
+
+                  <h3 className="text-xl font-bold text-center mb-6">
+                    {currentEquation.equation}
+                  </h3>
+
+                  {!showResult ? (
+                    <div className="space-y-4">
+                      <p className="text-sm text-muted-foreground text-center">
+                        请输入配平后的系数（用逗号分隔，例如：1,1,1,1）
+                      </p>
+                      <input
+                        type="text"
+                        placeholder="例如: 1,1,1,1"
+                        className="w-full p-3 border rounded-lg text-center text-lg"
+                        id="coefficientInput"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const input = document.getElementById('coefficientInput') as HTMLInputElement;
+                            handleAnswer(input.value);
+                          }
+                        }}
+                      />
+                      <Button
+                        onClick={() => {
+                          const input = document.getElementById('coefficientInput') as HTMLInputElement;
+                          handleAnswer(input.value);
+                        }}
+                        className="w-full"
+                        size="lg"
+                      >
+                        提交答案
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-background rounded-lg border-2">
+                      <div className="text-center">
+                        {answers[currentRound] === 1 ? (
+                          <div className="text-green-600 text-4xl mb-2">✅</div>
+                        ) : (
+                          <div className="text-red-600 text-4xl mb-2">❌</div>
+                        )}
+                        <p className="font-semibold mb-2">
+                          {answers[currentRound] === 1 ? '恭喜！回答正确！' : '很遗憾，回答错误'}
+                        </p>
+                        {!answers[currentRound] && (
+                          <p className="text-sm text-muted-foreground">
+                            正确答案: {currentEquation.answer}
+                          </p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-4">
+                          提示：配平三步骤 - 标变价 → 算升降 → 配平
+                        </p>
+                        {currentRound < equations.length && (
+                          <Button onClick={nextRound} className="mt-4">
+                            下一关 →
+                          </Button>
+                        )}
+                        {currentRound === equations.length && (
+                          <div className="mt-4 space-y-2">
+                            <p className="font-semibold text-center">
+                              闯关完成！最终得分：{score}分
+                              {score === 100 && ' 🎉 恭喜获得"配平王者"称号！'}
+                            </p>
+                            <Button
+                              onClick={() => {
+                                setCurrentRound(1);
+                                setScore(0);
+                                setAnswers({});
+                                setShowResult(false);
+                              }}
+                              className="w-full"
+                            >
+                              重新开始
+                            </Button>
+                            <Button onClick={refreshEquations} className="w-full" variant="outline">
+                              <RefreshCw className="w-4 h-4 mr-2" />
+                              刷新新题目
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* 配平口诀 */}
+            <div className="p-4 bg-primary/10 rounded-lg text-center">
+              <p className="font-bold text-lg">配平核心口诀</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                标变价 → 算升降 → 配平
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                1. 标出变价元素的化合价
+              </p>
+              <p className="text-xs text-muted-foreground">
+                2. 计算化合价升降总数
+              </p>
+              <p className="text-xs text-muted-foreground">
+                3. 根据得失电子守恒配平
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 虚拟实验室组件（增强动画版）
+function VirtualLab() {
+  const [selectedExperiment, setSelectedExperiment] = useState<string | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [experimentProgress, setExperimentProgress] = useState(0);
+  const [animationFrame, setAnimationFrame] = useState(0);
+
+  const experiments = [
+    {
+      id: 'magnesium',
+      name: '镁条燃烧',
+      icon: '✨',
+      color: 'from-gray-400 to-gray-600',
+      description: '镁条在空气中剧烈燃烧，发出耀眼的白光',
+      equation: '2Mg + O₂ = 2MgO',
+      notice: '注意：燃烧时不要直视强光',
+      animationType: 'fire',
+    },
+    {
+      id: 'iron_copper',
+      name: '铁置换铜',
+      icon: '🔩',
+      color: 'from-blue-400 to-cyan-500',
+      description: '铁钉放入硫酸铜溶液中，铁表面析出红色铜',
+      equation: 'Fe + CuSO₄ = FeSO₄ + Cu',
+      notice: '注意：使用稀硫酸铜溶液',
+      animationType: 'precipitation',
+    },
+    {
+      id: 'zinc_hydrogen',
+      name: '锌与稀盐酸',
+      icon: '💧',
+      color: 'from-green-400 to-emerald-500',
+      description: '锌粒与稀盐酸反应产生氢气',
+      equation: 'Zn + 2HCl = ZnCl₂ + H₂↑',
+      notice: '注意：氢气易燃，远离火源',
+      animationType: 'bubbles',
+    },
+  ];
+
+  const currentExperiment = experiments.find(exp => exp.id === selectedExperiment);
+
+  // 实验进度动画
+  useEffect(() => {
+    if (isRunning && selectedExperiment) {
+      const interval = setInterval(() => {
+        setExperimentProgress((prev) => {
+          if (prev >= 100) {
+            setIsRunning(false);
+            return 100;
+          }
+          return prev + 1;
+        });
+        setAnimationFrame((prev) => (prev + 1) % 360);
+      }, 50);
+      return () => clearInterval(interval);
+    }
+  }, [isRunning, selectedExperiment]);
+
+  const startExperiment = () => {
+    setExperimentProgress(0);
+    setIsRunning(true);
+  };
+
+  const stopExperiment = () => {
+    setIsRunning(false);
+  };
+
+  const resetExperiment = () => {
+    setIsRunning(false);
+    setExperimentProgress(0);
+    setAnimationFrame(0);
+    setSelectedExperiment(null);
+  };
+
+  // 镁条燃烧动画
+  const renderMagnesiumAnimation = () => {
+    const intensity = experimentProgress / 100;
+    const flash = Math.sin(animationFrame * 0.1) * 0.5 + 0.5;
+    
+    return (
+      <div className="relative w-full h-full">
+        {/* 背景光晕 */}
+        <div
+          className="absolute inset-0 rounded-lg transition-all duration-300"
+          style={{
+            background: `radial-gradient(circle, rgba(255,255,255,${0.9 * intensity * flash}) 0%, rgba(255,200,100,${0.7 * intensity}) 50%, rgba(255,150,50,${0.5 * intensity}) 100%)`,
+            opacity: intensity,
+          }}
+        />
+        
+        {/* 镁条 */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            className={`h-3 rounded-full transition-all duration-300 ${
+              isRunning ? 'animate-pulse' : ''
+            }`}
+            style={{
+              width: `${120 * (1 - intensity * 0.3)}px`,
+              background: intensity > 0.3
+                ? `linear-gradient(90deg, #ff6b6b, #ffd93d, #ffffff, #ffd93d, #ff6b6b)`
+                : 'linear-gradient(90deg, #888, #aaa)',
+              boxShadow: intensity > 0.3
+                ? `0 0 ${40 * intensity * flash}px ${20 * intensity * flash}px rgba(255,255,255,0.9), 0 0 ${60 * intensity * flash}px ${30 * intensity * flash}px rgba(255,200,100,0.7)`
+                : 'none',
+            }}
+          />
+        </div>
+        
+        {/* 火焰粒子 */}
+        {isRunning && experimentProgress > 20 && (
+          [...Array(12)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-2 h-2 rounded-full"
+              style={{
+                left: `${30 + Math.random() * 40}%`,
+                top: `${30 + Math.random() * 40}%`,
+                background: `hsl(${40 + Math.random() * 30}, 100%, ${50 + Math.random() * 50}%)`,
+                animation: `floatUp ${1 + Math.random()}s infinite`,
+                animationDelay: `${i * 0.1}s`,
+                opacity: intensity,
+              }}
+            />
+          ))
+        )}
+        
+        {/* 火星飞溅 */}
+        {isRunning && experimentProgress > 40 && (
+          [...Array(8)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-white rounded-full"
+              style={{
+                left: `${50 + Math.cos(animationFrame * 0.1 + i) * 40}%`,
+                top: `${50 + Math.sin(animationFrame * 0.1 + i) * 40}%`,
+                opacity: intensity * (0.5 + Math.sin(animationFrame * 0.05 + i) * 0.5),
+              }}
+            />
+          ))
+        )}
+        
+        {/* 燃烧文字 */}
+        {isRunning && experimentProgress > 50 && (
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white font-bold text-lg animate-pulse">
+            剧烈燃烧！
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 铁置换铜动画
+  const renderIronCopperAnimation = () => {
+    const intensity = experimentProgress / 100;
+    
+    return (
+      <div className="relative w-full h-full">
+        {/* 蓝色溶液背景 */}
+        <div
+          className="absolute inset-0 rounded-lg transition-all duration-1000"
+          style={{
+            background: `linear-gradient(180deg, 
+              rgba(59, 130, 246, ${0.3 * (1 - intensity)}) 0%, 
+              rgba(59, 130, 246, ${0.5 * (1 - intensity)}) 50%, 
+              rgba(59, 130, 246, ${0.7 * (1 - intensity)}) 100%)`,
+          }}
+        />
+        
+        {/* 铁钉 */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            className="w-24 h-3 bg-gradient-to-r from-gray-600 to-gray-500 rounded-sm relative"
+            style={{
+              boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            }}
+          >
+            {/* 析出的铜（红色颗粒） */}
+            {isRunning && [...Array(20)].map((_, i) => {
+              const progress = (i / 20) * intensity;
+              if (progress > 0.2) {
+                return (
+                  <div
+                    key={i}
+                    className="absolute w-2 h-2 bg-gradient-to-br from-orange-400 to-red-600 rounded-sm"
+                    style={{
+                      left: `${10 + (i % 10) * 10}%`,
+                      top: `${Math.random() * 8}px`,
+                      opacity: progress,
+                      transform: `scale(${progress * 0.8 + 0.2})`,
+                      animation: `copperPrecipitate ${2 + Math.random()}s infinite`,
+                      animationDelay: `${i * 0.1}s`,
+                    }}
+                  />
+                );
+              }
+              return null;
+            })}
+          </div>
+        </div>
+        
+        {/* 溶液颜色变化文字 */}
+        {isRunning && experimentProgress > 30 && (
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-blue-900 dark:text-blue-100 text-sm font-semibold">
+            溶液由蓝变浅
+          </div>
+        )}
+        
+        {/* 铜析出文字 */}
+        {isRunning && experimentProgress > 50 && (
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-red-700 dark:text-red-300 text-sm font-semibold">
+            铁表面析出红色铜
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 锌与盐酸动画
+  const renderZincHydrogenAnimation = () => {
+    const intensity = experimentProgress / 100;
+    
+    return (
+      <div className="relative w-full h-full">
+        {/* 无色溶液背景 */}
+        <div
+          className="absolute inset-0 rounded-lg transition-all duration-1000"
+          style={{
+            background: `linear-gradient(180deg, 
+              rgba(255, 255, 255, ${0.1}) 0%, 
+              rgba(74, 222, 128, ${0.2 * intensity}) 50%, 
+              rgba(74, 222, 128, ${0.3 * intensity}) 100%)`,
+          }}
+        />
+        
+        {/* 锌粒 */}
+        <div className="absolute inset-0 flex items-end justify-center pb-16">
+          <div
+            className={`relative ${isRunning ? 'animate-bounce' : ''}`}
+            style={{
+              animationDuration: '2s',
+            }}
+          >
+            {/* 锌粒本体 */}
+            <div
+              className="w-16 h-16 bg-gradient-to-br from-green-300 to-green-600 rounded-full relative"
+              style={{
+                boxShadow: `0 0 ${20 * intensity}px ${10 * intensity}px rgba(34, 197, 94, 0.5)`,
+              }}
+            >
+              {/* 表面变化 */}
+              {isRunning && experimentProgress > 20 && (
+                <div
+                  className="absolute inset-0 rounded-full bg-gradient-to-br from-green-200 to-green-400"
+                  style={{
+                    opacity: intensity * 0.5,
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+        
+        {/* 气泡上升 */}
+        {isRunning && experimentProgress > 10 && (
+          [...Array(15)].map((_, i) => {
+            const bubbleSpeed = 2 + Math.random() * 3;
+            const bubbleSize = 8 + Math.random() * 12;
+            const bubbleDelay = i * 0.3;
+            
+            return (
+              <div
+                key={i}
+                className="absolute rounded-full border-2 border-white/60 bg-white/20"
+                style={{
+                  width: `${bubbleSize}px`,
+                  height: `${bubbleSize}px`,
+                  left: `${30 + Math.random() * 40}%`,
+                  bottom: `${20 + Math.random() * 20}%`,
+                  animation: `bubbleUp ${bubbleSpeed}s infinite linear`,
+                  animationDelay: `${bubbleDelay}s`,
+                  opacity: intensity,
+                }}
+              />
+            );
+          })
+        )}
+        
+        {/* 氢气收集提示 */}
+        {isRunning && experimentProgress > 40 && (
+          <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-green-800 dark:text-green-200 text-sm font-semibold">
+            产生氢气 ↑
+          </div>
+        )}
+        
+        {/* 反应文字 */}
+        {isRunning && experimentProgress > 60 && (
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-green-700 dark:text-green-300 text-sm font-semibold">
+            锌粒逐渐溶解
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 渲染对应的动画
+  const renderAnimation = () => {
+    if (!currentExperiment) return null;
+    
+    switch (currentExperiment.id) {
+      case 'magnesium':
+        return renderMagnesiumAnimation();
+      case 'iron_copper':
+        return renderIronCopperAnimation();
+      case 'zinc_hydrogen':
+        return renderZincHydrogenAnimation();
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FlaskConical className="w-5 h-5" />
+            虚拟小实验室
+          </CardTitle>
+          <CardDescription>安全地进行氧化还原反应实验</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-3 mb-6">
+            {experiments.map((exp) => (
+              <Card
+                key={exp.id}
+                className={`cursor-pointer transition-all ${
+                  selectedExperiment === exp.id
+                    ? 'ring-2 ring-primary'
+                    : 'hover:shadow-lg hover:scale-105'
+                }`}
+                onClick={() => {
+                  setSelectedExperiment(exp.id);
+                  setExperimentProgress(0);
+                  setIsRunning(false);
+                  setAnimationFrame(0);
+                }}
+              >
+                <CardHeader className="pb-3">
+                  <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${exp.color} flex items-center justify-center text-3xl mx-auto`}>
+                    {exp.icon}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <h3 className="font-semibold text-center mb-2">{exp.name}</h3>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {exp.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {currentExperiment && (
+            <div className="space-y-4">
+              {/* 实验装置 - 增强动画版 */}
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-lg p-6 relative overflow-hidden border-2">
+                {/* 实验动画容器 */}
+                <div className="w-full h-full rounded-lg overflow-hidden relative bg-black/5">
+                  {renderAnimation()}
+                </div>
+
+                {/* 反应进度指示 */}
+                {isRunning && (
+                  <div className="absolute top-4 right-4 bg-black/50 text-white px-4 py-2 rounded-lg">
+                    <div className="text-2xl font-bold">{Math.round(experimentProgress)}%</div>
+                    <div className="text-xs">反应进度</div>
+                  </div>
+                )}
+
+                {/* 实验状态标签 */}
+                <div className="absolute top-4 left-4">
+                  <Badge
+                    variant={isRunning ? 'default' : 'secondary'}
+                    className={isRunning ? 'bg-green-500' : ''}
+                  >
+                    {isRunning ? '运行中' : '待开始'}
+                  </Badge>
+                </div>
+
+                {/* 完成标志 */}
+                {experimentProgress >= 100 && (
+                  <div className="absolute bottom-4 right-4">
+                    <Badge variant="default" className="bg-green-500 text-sm px-3 py-1">
+                      ✓ 反应完成
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              {/* 进度条 */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">反应进度</span>
+                  <span className="font-semibold">{Math.round(experimentProgress)}%</span>
+                </div>
+                <Progress value={experimentProgress} className="h-2" />
+              </div>
+
+              {/* 实验信息 */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="p-4 bg-muted rounded-lg">
+                  <h4 className="font-semibold mb-2">化学方程式</h4>
+                  <p className="text-lg font-mono text-center bg-background p-3 rounded-lg border">
+                    {currentExperiment.equation}
+                  </p>
+                </div>
+                <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <h4 className="font-semibold mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    实验注意事项
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    {currentExperiment.notice}
+                  </p>
+                </div>
+              </div>
+
+              {/* 控制按钮 */}
+              <div className="flex gap-2">
+                {!isRunning ? (
+                  <Button
+                    onClick={startExperiment}
+                    className="flex-1"
+                    variant="default"
+                    size="lg"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    开始实验
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={stopExperiment}
+                    className="flex-1"
+                    variant="destructive"
+                    size="lg"
+                  >
+                    <Pause className="w-4 h-4 mr-2" />
+                    停止实验
+                  </Button>
+                )}
+                <Button
+                  onClick={() => {
+                    setExperimentProgress(0);
+                    setIsRunning(false);
+                    setAnimationFrame(0);
+                  }}
+                  variant="outline"
+                  size="lg"
+                  disabled={!isRunning && experimentProgress === 0}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  重置
+                </Button>
+                <Button
+                  onClick={resetExperiment}
+                  variant="outline"
+                  size="lg"
+                >
+                  选择其他实验
+                </Button>
+              </div>
+
+              {/* 实验结果提示 */}
+              {experimentProgress >= 100 && (
+                <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+                  <p className="font-semibold text-green-800 dark:text-green-200">
+                    ✓ 实验完成！{currentExperiment.name}反应已完成。
+                  </p>
+                  <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                    观察到：{currentExperiment.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!selectedExperiment && (
+            <div className="text-center py-12 text-muted-foreground">
+              <FlaskConical className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">请选择一个实验开始</p>
+              <p className="text-sm mt-2">点击上方的实验卡片选择想要进行的实验</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 实验动画CSS样式
+const ExperimentAnimations = () => (
+  <style jsx global>{`
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-50px) scale(0.5);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes copperPrecipitate {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+      }
+      50% {
+        transform: scale(1.1) translateY(-2px);
+      }
+    }
+    
+    @keyframes bubbleUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-100px) scale(0.3);
+        opacity: 0;
+      }
+    }
+  `}</style>
+);
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FlaskConical className="w-5 h-5" />
+            虚拟小实验室
+          </CardTitle>
+          <CardDescription>安全地进行氧化还原反应实验</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-3 mb-6">
+            {experiments.map((exp) => (
+              <Card
+                key={exp.id}
+                className={`cursor-pointer transition-all ${
+                  selectedExperiment === exp.id
+                    ? 'ring-2 ring-primary'
+                    : 'hover:shadow-lg hover:scale-105'
+                }`}
+                onClick={() => {
+                  setSelectedExperiment(exp.id);
+                  setExperimentProgress(0);
+                  setIsRunning(false);
+                }}
+              >
+                <CardHeader className="pb-3">
+                  <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${exp.color} flex items-center justify-center text-3xl mx-auto`}>
+                    {exp.icon}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <h3 className="font-semibold text-center mb-2">{exp.name}</h3>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {exp.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {currentExperiment && (
+            <div className="space-y-4">
+              {/* 实验装置 - 增强动画版 */}
+              <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 rounded-lg p-6 relative overflow-hidden border-2">
+                {/* 实验动画容器 */}
+                <div className="w-full h-full rounded-lg overflow-hidden relative bg-black/5">
+                  {renderAnimation()}
+                </div>
+
+                {/* 反应进度指示 */}
+                {isRunning && (
+                  <div className="absolute top-4 right-4 bg-black/50 text-white px-4 py-2 rounded-lg">
+                    <div className="text-2xl font-bold">{Math.round(experimentProgress)}%</div>
+                    <div className="text-xs">反应进度</div>
+                  </div>
+                )}
+
+                {/* 实验状态标签 */}
+                <div className="absolute top-4 left-4">
+                  <Badge
+                    variant={isRunning ? 'default' : 'secondary'}
+                    className={isRunning ? 'bg-green-500' : ''}
+                  >
+                    {isRunning ? '运行中' : '待开始'}
+                  </Badge>
+                </div>
+
+                {/* 完成标志 */}
+                {experimentProgress >= 100 && (
+                  <div className="absolute top-4 right-4">
+                    <Badge variant="default" className="bg-green-500">
+                      ✓ 反应完成
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              {/* 进度条 */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">反应进度</span>
+                  <span className="font-semibold">{Math.round(experimentProgress)}%</span>
+                </div>
+                <Progress value={experimentProgress} className="h-2" />
+              </div>
+
+              {/* 实验信息 */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="p-4 bg-muted rounded-lg">
+                  <h4 className="font-semibold mb-2">化学方程式</h4>
+                  <p className="text-lg font-mono text-center bg-background p-3 rounded-lg border">
+                    {currentExperiment.equation}
+                  </p>
+                </div>
+                <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <h4 className="font-semibold mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    实验注意事项
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    {currentExperiment.notice}
+                  </p>
+                </div>
+              </div>
+
+              {/* 控制按钮 */}
+              <div className="flex gap-2">
+                {!isRunning ? (
+                  <Button
+                    onClick={startExperiment}
+                    className="flex-1"
+                    variant="default"
+                    size="lg"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    开始实验
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={stopExperiment}
+                    className="flex-1"
+                    variant="destructive"
+                    size="lg"
+                  >
+                    <Pause className="w-4 h-4 mr-2" />
+                    停止实验
+                  </Button>
+                )}
+                <Button
+                  onClick={() => {
+                    setExperimentProgress(0);
+                    setIsRunning(false);
+                  }}
+                  variant="outline"
+                  size="lg"
+                  disabled={!isRunning && experimentProgress === 0}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  重置
+                </Button>
+                <Button
+                  onClick={resetExperiment}
+                  variant="outline"
+                  size="lg"
+                >
+                  选择其他实验
+                </Button>
+              </div>
+
+              {/* 实验结果提示 */}
+              {experimentProgress >= 100 && (
+                <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+                  <p className="font-semibold text-green-800 dark:text-green-200">
+                    ✓ 实验完成！{currentExperiment.name}反应已完成。
+                  </p>
+                  <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                    观察到：{currentExperiment.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!selectedExperiment && (
+            <div className="text-center py-12 text-muted-foreground">
+              <FlaskConical className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">请选择一个实验开始</p>
+              <p className="text-sm mt-2">点击上方的实验卡片选择想要进行的实验</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// 主页面
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-gray-900">
+      <ExperimentAnimations />
+      {/* 头部 */}
+      <header className="border-b bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white text-2xl">
+                ⚛️
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold">化点通</h1>
+                <p className="text-sm text-muted-foreground">课中教学平台 - 氧化还原反应</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-sm">
+                <Flame className="w-3 h-3 mr-1" />
+                氧化还原反应
+              </Badge>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 主内容 */}
+      <main className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="scenario" className="w-full">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
+            <TabsTrigger value="scenario" className="flex items-center gap-2">
+              <Flame className="w-4 h-4" />
+              情景导入
+            </TabsTrigger>
+            <TabsTrigger value="explanation" className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
+              课中讲解
+            </TabsTrigger>
+            <TabsTrigger value="model" className="flex items-center gap-2">
+              <Atom className="w-4 h-4" />
+              电子模型
+            </TabsTrigger>
+            <TabsTrigger value="pkgame" className="flex items-center gap-2">
+              <Trophy className="w-4 h-4" />
+              PK游戏
+            </TabsTrigger>
+            <TabsTrigger value="lab" className="flex items-center gap-2">
+              <FlaskConical className="w-4 h-4" />
+              虚拟实验室
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="scenario" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Flame className="w-5 h-5" />
+                  情景导入
+                </CardTitle>
+                <CardDescription>
+                  通过生活中的常见现象，引发思考，导入课程
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScenarioImport />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="explanation" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BookOpen className="w-5 h-5" />
+                  课中讲解
+                </CardTitle>
+                <CardDescription>
+                  结合预习反馈，分步讲解，明确重难点
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LessonExplanation />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="model" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Atom className="w-5 h-5" />
+                  电子移动模型
+                </CardTitle>
+                <CardDescription>
+                  交互式动画，清晰展示电子转移过程
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ElectronModel />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="pkgame" className="mt-6">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Trophy className="w-5 h-5" />
+                    PK游戏 - 判断氧化还原反应
+                  </CardTitle>
+                  <CardDescription>
+                    判断下列反应是否为氧化还原反应，积分比拼
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PKGame />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Trophy className="w-5 h-5" />
+                    闯关游戏 - 方程式配平
+                  </CardTitle>
+                  <CardDescription>
+                    配平化学方程式，闯关升级，成为"配平王者"
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BreakthroughGame />
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="lab" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FlaskConical className="w-5 h-5" />
+                  虚拟小实验室
+                </CardTitle>
+                <CardDescription>
+                  安全地进行氧化还原反应实验
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <VirtualLab />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* 页脚 */}
+      <footer className="border-t bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm mt-8">
+        <div className="container mx-auto px-4 py-6">
+          <p className="text-center text-sm text-muted-foreground">
+            化点通 - 课中教学平台 © 2024
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
